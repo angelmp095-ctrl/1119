@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數位名片</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#080812',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 動態彩色漸層渲染背景 */
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #18122B, #39284D, #2B3A67, #1B4965, #4A2E35);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #FFFFFF;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+            overflow-x: hidden;
+            /* 自訂星星鼠標 */
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23f472b6' stroke='%23ffffff' stroke-width='1'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>"), auto;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 可點擊元素套用星星鼠標 */
+        a, button, [contenteditable="true"], .cursor-pointer {
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23fb7185' stroke='%23ffffff' stroke-width='1.5'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>"), pointer;
+        }
+
+        /* 鼠標軌跡星星樣式 */
+        .cursor-star {
+            position: fixed;
+            pointer-events: none;
+            background: radial-gradient(circle, #fff 0%, #f472b6 60%, transparent 100%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: starFade 0.6s linear forwards;
+            z-index: 9999;
+        }
+
+        @keyframes starFade {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0.2) translateY(10px);
+                opacity: 0;
+            }
+        }
+
+        /* 玻璃擬態卡片 */
+        .card-box {
+            background: rgba(20, 20, 35, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+        }
+
+        /* 可編輯區域高亮樣式 */
+        [contenteditable="true"] {
+            outline: 1px dashed rgba(255, 255, 255, 0.25);
+            outline-offset: 3px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        [contenteditable="true"]:hover {
+            outline-color: #f472b6;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        [contenteditable="true"]:focus {
+            outline: 2px solid #ec4899;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 md:p-8 relative">
+
+    <!-- HIDDEN FILE INPUTS -->
+    <input type="file" id="input-avatar" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'profile-logo')">
+
+    <div class="w-full max-w-5xl space-y-6 relative z-10">
+        <!-- HEADER -->
+        <header class="flex justify-between items-center pb-4 border-b border-white/15 max-w-[960px] mx-auto w-full">
+            <div class="text-xs tracking-wider text-pink-200 px-3 py-1 bg-white/10 rounded-full border border-white/20 shadow-sm" id="header-brand" contenteditable="true" spellcheck="false">數位名片</div>
+            <div class="flex items-center space-x-3">
+                <span class="text-xs tracking-widest text-pink-200/70 uppercase">PERSONAL PORTAL / 2026</span>
+                <button onclick="location.reload()" class="text-xs bg-white/10 border border-white/20 hover:bg-white/20 px-3 py-1 rounded text-pink-100 transition">重置內容</button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="flex flex-col md:flex-row gap-6 justify-center items-start">
+            
+            <!-- LEFT PROFILE PANEL -->
+            <aside class="card-box rounded-2xl p-6 flex flex-col space-y-5 w-full md:w-[340px] shrink-0">
+                <!-- AVATAR -->
+                <div class="flex flex-col items-center text-center space-y-3">
+                    <div class="relative group w-32 h-32 rounded-2xl overflow-hidden border border-white/30 bg-black/40 flex items-center justify-center cursor-pointer shadow-lg" onclick="document.getElementById('input-avatar').click()" title="點擊更換大頭貼">
+                        <!-- 已替換為您剛上傳的新圖片檔名 -->
+                        <img id="profile-logo" src="B004F3C0-427F-4663-AB7A-AE023B5EF9F8.png" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-xs text-white">點擊更換</div>
+                    </div>
+                    
+                    <div class="space-y-1 w-full">
+                        <h1 class="text-xl font-bold tracking-wide text-white" id="profile-name" contenteditable="true" spellcheck="false">王詔瑜</h1>
+                        <p class="text-xs text-pink-300 font-medium" id="profile-title" contenteditable="true" spellcheck="false">ANGEL</p>
+                    </div>
+                    <div class="inline-flex items-center space-x-1.5 text-xs text-pink-100 bg-white/10 px-3 py-1 rounded-full border border-white/20 shadow-sm">
+                        <i class="fa-solid fa-location-dot text-pink-300"></i>
+                        <span id="contact-location" contenteditable="true" spellcheck="false">台中，台灣</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4 pt-2 border-t border-white/15 text-xs text-neutral-200">
+                    <div>
+                        <span class="text-pink-200/70 block mb-1">個人簡介</span>
+                        <p id="profile-bio" contenteditable="true" spellcheck="false" class="leading-relaxed">
+                            喜歡設計、繪畫與動漫，熱愛可愛又浪漫的事物。個性溫柔細膩，喜歡用創意記錄生活，用自己的步調探索世界
+                        </p>
+                    </div>
+                    <div>
+                        <span class="text-pink-200/70 block mb-1">Email</span>
+                        <span id="contact-email" contenteditable="true" spellcheck="false" class="text-white">angelmp095@gmail.com</span>
+                    </div>
+                    <div>
+                        <span class="text-pink-200/70 block mb-1">好好愛自己</span>
+                        <div id="contact-note" contenteditable="true" spellcheck="false" class="text-white">保持微笑，每一天都是最棒的自己</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT CONTENT PANEL -->
+            <section class="w-full md:w-[600px] space-y-4">
+                <!-- TABS -->
+                <div class="card-box rounded-xl p-1.5 flex space-x-1">
+                    <button onclick="switchTab('links')" id="tab-btn-links" class="flex-1 py-2 text-xs font-medium rounded-lg bg-white/20 text-white transition text-center shadow">社群連結</button>
+                    <button onclick="switchTab('board')" id="tab-btn-board" class="flex-1 py-2 text-xs font-medium rounded-lg text-pink-200/70 hover:text-white transition text-center">留言板</button>
+                    <button onclick="switchTab('about')" id="tab-btn-about" class="flex-1 py-2 text-xs font-medium rounded-lg text-pink-200/70 hover:text-white transition text-center">關於我</button>
+                </div>
+
+                <!-- TAB CONTENT: LINKS -->
+                <div id="tab-content-links" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="card-box rounded-xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-white" id="l1-title" contenteditable="true" spellcheck="false">Instagram (@fish_951119)</span>
+                            <i class="fa-brands fa-instagram text-pink-400 text-sm"></i>
+                        </div>
+                        <div class="text-[11px] text-pink-100 truncate bg-black/30 p-1.5 rounded border border-white/10" id="l1-url" contenteditable="true" spellcheck="false">https://www.instagram.com/fish_951119/</div>
+                        <div class="flex justify-between items-center pt-1 border-t border-white/10 text-[11px]">
+                            <a href="https://www.instagram.com/fish_951119/" target="_blank" class="text-pink-300 hover:underline">前往連結 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                            <span class="text-pink-200/60">修改網址</span>
+                        </div>
+                    </div>
+
+                    <div class="card-box rounded-xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-white" id="l2-title" contenteditable="true" spellcheck="false">Threads (@fish_951119)</span>
+                            <i class="fa-solid fa-at text-pink-200 text-sm"></i>
+                        </div>
+                        <div class="text-[11px] text-pink-100 truncate bg-black/30 p-1.5 rounded border border-white/10" id="l2-url" contenteditable="true" spellcheck="false">https://www.threads.net/@fish_951119</div>
+                        <div class="flex justify-between items-center pt-1 border-t border-white/10 text-[11px]">
+                            <a href="https://www.threads.net/@fish_951119" target="_blank" class="text-pink-300 hover:underline">前往連結 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                            <span class="text-pink-200/60">修改網址</span>
+                        </div>
+                    </div>
+
+                    <div class="card-box rounded-xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-white" id="l3-title" contenteditable="true" spellcheck="false">Facebook (王詔瑜)</span>
+                            <i class="fa-brands fa-facebook text-blue-400 text-sm"></i>
+                        </div>
+                        <div class="text-[11px] text-pink-100 truncate bg-black/30 p-1.5 rounded border border-white/10" id="l3-url" contenteditable="true" spellcheck="false">https://www.facebook.com/wang.zhao.yu.797148</div>
+                        <div class="flex justify-between items-center pt-1 border-t border-white/10 text-[11px]">
+                            <a href="https://www.facebook.com/wang.zhao.yu.797148" target="_blank" class="text-pink-300 hover:underline">前往連結 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                            <span class="text-pink-200/60">修改網址</span>
+                        </div>
+                    </div>
+
+                    <div class="card-box rounded-xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-white" id="l4-title" contenteditable="true" spellcheck="false">LINE (王詔瑜)</span>
+                            <i class="fa-brands fa-line text-green-400 text-sm"></i>
+                        </div>
+                        <div class="text-[11px] text-pink-100 bg-black/30 p-1.5 rounded border border-white/10" id="l4-url" contenteditable="true" spellcheck="false">ID: angel01119</div>
+                        <div class="flex justify-between items-center pt-1 border-t border-white/10 text-[11px]">
+                            <span class="text-green-300 cursor-pointer hover:underline">開啟聯絡資訊</span>
+                            <span class="text-pink-200/60">彈出視窗可編輯</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB CONTENT: BOARD -->
+                <div id="tab-content-board" class="hidden card-box rounded-xl p-5 space-y-4">
+                    <h3 class="text-sm font-medium text-white border-b border-white/15 pb-2">訪客留言板</h3>
+                    <div class="space-y-3">
+                        <div class="bg-black/30 p-3 rounded-lg border border-white/10 text-xs space-y-1">
+                            <div class="flex justify-between text-pink-200/70 text-[10px]">
+                                <span class="text-pink-300 font-medium">小幫手</span>
+                                <span>2026-03-30</span>
+                            </div>
+                            <p class="text-neutral-200">歡迎來到我的數位名片！可以在這邊留下您的祝福或訊息喔～✨</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-2">
+                        <input type="text" placeholder="您的暱稱" class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-400">
+                        <textarea placeholder="寫點什麼吧..." rows="2" class="w-full bg-black/40 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-400"></textarea>
+                        <button class="bg-pink-600 hover:bg-pink-500 text-white text-xs px-4 py-2 rounded-lg transition font-medium shadow">送出留言</button>
+                    </div>
+                </div>
+
+                <!-- TAB CONTENT: ABOUT -->
+                <div id="tab-content-about" class="hidden card-box rounded-xl p-5 space-y-3 text-xs text-neutral-200 leading-relaxed">
+                    <h3 class="text-sm font-medium text-white border-b border-white/15 pb-2">關於我</h3>
+                    <p>嗨！我是王詔瑜 (Angel)。這裡記錄了我的日常喜好與社群傳送門。</p>
+                    <p>平時喜歡沈浸在動漫與插畫的世界裡，追求所有溫馨可愛的事物。如果您也喜歡交朋友或交流創作，歡迎透過上方社群連結找到我！🌟</p>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- 腳本 -->
+    <script>
+        // 確保大頭貼正確載入
+        window.addEventListener('DOMContentLoaded', () => {
+            const imgElem = document.getElementById('profile-logo');
+            if(imgElem) {
+                imgElem.src = "B004F3C0-427F-4663-AB7A-AE023B5EF9F8.png";
+            }
+        });
+
+        // 鼠標移動產生閃爍星星特效
+        let lastX = 0;
+        let lastY = 0;
+        window.addEventListener('mousemove', (e) => {
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            if (Math.sqrt(dx * dx + dy * dy) > 20) {
+                lastX = e.clientX;
+                lastY = e.clientY;
+                createTrailStar(e.clientX, e.clientY);
+            }
+        });
+
+        function createTrailStar(x, y) {
+            const star = document.createElement('div');
+            star.className = 'cursor-star';
+            const size = Math.random() * 8 + 6;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${x}px`;
+            star.style.top = `${y}px`;
+            star.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`;
+            
+            document.body.appendChild(star);
+            setTimeout(() => {
+                star.remove();
+            }, 600);
+        }
+
+        // 標籤頁切換邏輯
+        function switchTab(tabName) {
+            ['links', 'board', 'about'].forEach(t => {
+                document.getElementById(`tab-content-${t}`).classList.add('hidden');
+                document.getElementById(`tab-btn-${t}`).classList.remove('bg-white/20', 'text-white', 'shadow');
+                document.getElementById(`tab-btn-${t}`).classList.add('text-pink-200/70');
+            });
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-btn-${tabName}`).classList.add('bg-white/20', 'text-white', 'shadow');
+            document.getElementById(`tab-btn-${tabName}`).classList.remove('text-pink-200/70');
+        }
+
+        // 圖片上傳處理
+        function handleImageUpload(event, targetId) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(targetId).src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</body>
+</html>
